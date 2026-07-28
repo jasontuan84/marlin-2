@@ -61,7 +61,44 @@ thường. Với laser thì `LASER_SAFETY_TIMEOUT_MS` che được, còn spindle
 Ngoài file này, **không phải sửa code nào khác**. Menu LCD, M3/M4/M5, G54, G17, G2/G3 đều có
 sẵn trong Marlin.
 
-### 4. Kiểm chứng
+### 4. Bootscreen riêng cho máy CNC
+
+Nguồn ý tưởng: `bootscreen-draft-idea.png`. Kết quả: `bootscreen-128x64-preview.png`.
+
+| File | Vai trò |
+|---|---|
+| `analysis/cnc/tools/make_bootscreen.py` | Bộ sinh. Sửa ở đây rồi chạy lại, **đừng sửa tay file .h** |
+| `Marlin/_Bootscreen.h` | Sinh ra tự động, mảng `custom_start_bmp` 1024 byte |
+| `Marlin/Configuration.h` | Bật `SHOW_CUSTOM_BOOTSCREEN` |
+
+Chạy lại khi cần đổi:
+
+```sh
+python3 analysis/cnc/tools/make_bootscreen.py
+```
+
+**Vì sao tự viết bộ sinh thay vì dùng công cụ có sẵn:** máy không có PIL, và quan trọng hơn là
+render font TrueType ở cỡ 7 px rồi threshold cho ra chữ nhoè trên panel 128x64. Script định
+nghĩa sẵn font pixel 5x7, vẽ icon spindle dạng pixel art, và kèm một bộ ghi PNG tối giản bằng
+`zlib` để xem lại kết quả trước khi nạp.
+
+**Đã cắt gì so với draft:** draft có khoảng 1.6 triệu pixel, màn hình chỉ có 8192 pixel đơn sắc.
+
+| Bỏ | Lý do |
+|---|---|
+| "3D Printer Firmware" | Sai với máy CNC, và draft đã có "for CNC Machine" |
+| "Precision. Control. Performance." | 32 ký tự cần 191 px, màn hình có 128 px |
+| Ba icon badge (bánh răng, tâm ngắm, khiên) | Ở cỡ 5x7 px chúng thành đốm không nhận ra được |
+| Hai vạch ngang ở đáy | Bỏ theo phản hồi: ở cỡ này chúng chỉ làm rối và ép chữ xuống mép |
+| "Website:" thành "Web:" | "Website: tuanquynh.com" là 131 px, vượt 3 px |
+
+Giữ lại: logo Marlin² trong khung bo góc, hai spindle hai bên kèm rail và tia phoi,
+dòng "for CNC Machine", badge "CNC Ready", và khối Author/Web hai dòng như draft.
+
+Chi phí: 1024 byte flash. Không đáng kể trên LPC/STM32, đáng cân nhắc trên AVR.
+Bootscreen hiện 3 giây, đổi bằng `BOOTSCREEN_TIMEOUT` (`Configuration_adv.h:1441`).
+
+### 5. Kiểm chứng
 
 Xem `03-verification.md`. Build PASS ngay lần đầu, cả hai case spindle đều chạy, homing 3 trục
 đúng, Z về đỉnh.

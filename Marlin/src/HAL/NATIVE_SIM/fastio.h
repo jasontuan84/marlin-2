@@ -28,6 +28,10 @@
 #include "../shared/Marduino.h"
 #include <pinmapping.h>
 
+// The simulator has no compile-time PWM_PIN() macro, so PWM capability
+// cannot be validated at build time (see SanityCheck.h '_TEST_PWM').
+#define NO_COMPILE_TIME_PWM
+
 #define SET_DIR_INPUT(IO)     Gpio::setDir(IO, 1)
 #define SET_DIR_OUTPUT(IO)    Gpio::setDir(IO, 0)
 

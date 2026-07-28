@@ -182,13 +182,29 @@
 #ifndef FAN0_PIN
   #define FAN0_PIN                           161  // IO pin. Buffer needed
 #endif
-#define FAN1_PIN                             162  // IO pin. Buffer needed
-#define FAN2_PIN                             163  // IO pin. Buffer needed
-#define FAN3_PIN                             164  // IO pin. Buffer needed
-#define FAN4_PIN                             165  // IO pin. Buffer needed
-#define FAN5_PIN                             166  // IO pin. Buffer needed
-#define FAN6_PIN                             167  // IO pin. Buffer needed
-#define FAN7_PIN                             168  // IO pin. Buffer needed
+// Guarded so a machine with no fans (e.g. a laser cutter) can drop them in Configuration.h.
+// Without the guards FAN_COUNT stays at 8 and all fan code compiles in regardless.
+#ifndef FAN1_PIN
+  #define FAN1_PIN                           162  // IO pin. Buffer needed
+#endif
+#ifndef FAN2_PIN
+  #define FAN2_PIN                           163  // IO pin. Buffer needed
+#endif
+#ifndef FAN3_PIN
+  #define FAN3_PIN                           164  // IO pin. Buffer needed
+#endif
+#ifndef FAN4_PIN
+  #define FAN4_PIN                           165  // IO pin. Buffer needed
+#endif
+#ifndef FAN5_PIN
+  #define FAN5_PIN                           166  // IO pin. Buffer needed
+#endif
+#ifndef FAN6_PIN
+  #define FAN6_PIN                           167  // IO pin. Buffer needed
+#endif
+#ifndef FAN7_PIN
+  #define FAN7_PIN                           168  // IO pin. Buffer needed
+#endif
 
 //
 // Misc. Functions

@@ -78,6 +78,6 @@ typedef uint16_t cutter_frequency_t;
 
 #if ENABLED(LASER_FEATURE)
   typedef uint16_t cutter_test_pulse_t;
-  #define CUTTER_MENU_PULSE_TYPE uint16_3
+  #define CUTTER_MENU_PULSE_TYPE uint16_4    // 4 digits so the Test Pulse menu can reach 2000 ms (10 ms per encoder click)
   #define CUTTER_MENU_FREQUENCY_TYPE uint16_5
 #endif

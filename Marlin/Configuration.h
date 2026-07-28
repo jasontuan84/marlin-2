@@ -88,8 +88,54 @@
 
 // Choose the name from boards.h that matches your setup
 #ifndef MOTHERBOARD
-  #define MOTHERBOARD BOARD_RAMPS_14_EFB
+  // Laser Diode Machine target board.
+  // SKR v1.4 TURBO is LPC1769. Marlin only supports SPINDLE_LASER_FREQUENCY on AVR, ESP32 and
+  // LPC HALs, so an LPC-based SKR lets us pick the laser PWM frequency. On the STM32-based
+  // SKR v2/v3 the PWM frequency is fixed by the HAL.
+  #define MOTHERBOARD BOARD_BTT_SKR_V1_4_TURBO
 #endif
+
+/**
+ * Laser Diode Machine pin overrides
+ *
+ * Defined here so the board pins file (which is included later) keeps these instead of
+ * assigning its own defaults.
+ *
+ * Wiring model (see analysis/laser-machine/01-laser-power-control.md):
+ *
+ * SPINDLE_LASER_PWM_PIN - Goes to the laser module's TTL/PWM input, which is a logic-level
+ *                         input, NOT a switched supply. This sets the optical power.
+ *                         SKR v1.4: P2_00, the SERVO0 header. It is a hardware PWM pin and
+ *                         carries plain logic, unlike the fan headers which switch 12/24V.
+ *                         Note: LPC outputs 3.3V. If the module needs a true 5V TTL level,
+ *                         put a level shifter in this line.
+ * SPINDLE_LASER_ENA_PIN - Triggers a relay/SSR in the module's +12/24V line to give a hard
+ *                         cut that firmware can assert. SKR v1.4: P2_07 (the HE0 MOSFET)
+ *                         sinks the relay coil, so the coil's other end goes to +12/24V.
+ *                         Do NOT run the laser module itself through this MOSFET: it switches
+ *                         the low side, and the shared ground the TTL signal needs would
+ *                         bypass it.
+ * FAN0_PIN..FAN7_PIN    - All disabled. A laser machine has no part cooling fan. Dropping
+ *                         every fan pin takes FAN_COUNT to 0, which removes the fan icon and
+ *                         fan menu items from the LCD and compiles the fan code out entirely.
+ *                         M106/M107 are re-implemented as laser power, see M106_AS_LASER_POWER.
+ */
+#ifdef __PLAT_NATIVE_SIM__
+  // Simulator (emulated RAMPS). Its SanityCheck requires the PWM pin to be 4, 6 or 11.
+  #define SPINDLE_LASER_ENA_PIN               10
+  #define SPINDLE_LASER_PWM_PIN                6
+#else
+  #define SPINDLE_LASER_ENA_PIN            P2_07
+  #define SPINDLE_LASER_PWM_PIN            P2_00
+#endif
+#define FAN0_PIN                              -1
+#define FAN1_PIN                              -1
+#define FAN2_PIN                              -1
+#define FAN3_PIN                              -1
+#define FAN4_PIN                              -1
+#define FAN5_PIN                              -1
+#define FAN6_PIN                              -1
+#define FAN7_PIN                              -1
 
 // @section serial
 
@@ -123,6 +169,12 @@
  * Currently Ethernet (-2) is only supported on Teensy 4.1 boards.
  * :[-2, -1, 0, 1, 2, 3, 4, 5, 6, 7]
  */
+#ifdef __PLAT_NATIVE_SIM__
+  // MarlinSimUI routes its TCP socket on port 8099 to serial stream 3
+  // (execution_control.cpp: net_serial -> serial_stream_3). Exposing port 3 as the second
+  // serial port lets a host (or 'nc localhost 8099') drive the simulated machine.
+  #define SERIAL_PORT_2 3
+#endif
 //#define SERIAL_PORT_2 -1
 //#define BAUDRATE_2 250000   // :[2400, 9600, 19200, 38400, 57600, 115200, 250000, 500000, 1000000] Enable to override BAUDRATE
 
@@ -165,7 +217,7 @@
 #define Y_DRIVER_TYPE  A4988
 #define Z_DRIVER_TYPE  A4988
 //#define X2_DRIVER_TYPE A4988
-//#define Y2_DRIVER_TYPE A4988
+#define Y2_DRIVER_TYPE A4988
 //#define Z2_DRIVER_TYPE A4988
 //#define Z3_DRIVER_TYPE A4988
 //#define Z4_DRIVER_TYPE A4988
@@ -175,7 +227,7 @@
 //#define U_DRIVER_TYPE  A4988
 //#define V_DRIVER_TYPE  A4988
 //#define W_DRIVER_TYPE  A4988
-#define E0_DRIVER_TYPE A4988
+//#define E0_DRIVER_TYPE A4988
 //#define E1_DRIVER_TYPE A4988
 //#define E2_DRIVER_TYPE A4988
 //#define E3_DRIVER_TYPE A4988
@@ -230,7 +282,7 @@
 
 // This defines the number of extruders
 // :[0, 1, 2, 3, 4, 5, 6, 7, 8]
-#define EXTRUDERS 1
+#define EXTRUDERS 0 // 1
 
 // Generally expected filament diameter (1.75, 2.85, 3.0, ...). Used for Volumetric, Filament Width Sensor, etc.
 #define DEFAULT_NOMINAL_FILAMENT_DIA 1.75
@@ -551,7 +603,7 @@
  *   998 : Dummy Table that ALWAYS reads 25°C or the temperature defined below.
  *   999 : Dummy Table that ALWAYS reads 100°C or the temperature defined below.
  */
-#define TEMP_SENSOR_0 1
+#define TEMP_SENSOR_0 0 // 1
 #define TEMP_SENSOR_1 0
 #define TEMP_SENSOR_2 0
 #define TEMP_SENSOR_3 0
@@ -559,7 +611,7 @@
 #define TEMP_SENSOR_5 0
 #define TEMP_SENSOR_6 0
 #define TEMP_SENSOR_7 0
-#define TEMP_SENSOR_BED 1
+#define TEMP_SENSOR_BED 0 // 1
 #define TEMP_SENSOR_PROBE 0
 #define TEMP_SENSOR_CHAMBER 0
 #define TEMP_SENSOR_COOLER 0
@@ -668,7 +720,7 @@
  * PIDTEMP : PID temperature control (~4.1K)
  * MPCTEMP : Predictive Model temperature control. (~1.8K without auto-tune)
  */
-#define PIDTEMP           // See the PID Tuning Guide at https://reprap.org/wiki/PID_Tuning
+//#define PIDTEMP         // See the PID Tuning Guide at https://reprap.org/wiki/PID_Tuning
 //#define MPCTEMP         // See https://marlinfw.org/docs/features/model_predictive_control.html
 
 #define PID_MAX  255      // Limit hotend current while PID is active (see PID_FUNCTIONAL_RANGE below); 255=full current
@@ -850,14 +902,14 @@
  *
  * *** IT IS HIGHLY RECOMMENDED TO LEAVE THIS OPTION ENABLED! ***
  */
-#define PREVENT_COLD_EXTRUSION
+//#define PREVENT_COLD_EXTRUSION
 #define EXTRUDE_MINTEMP 170
 
 /**
  * Prevent a single extrusion longer than EXTRUDE_MAXLENGTH.
  * Note: For Bowden Extruders make this large enough to allow load/unload.
  */
-#define PREVENT_LENGTHY_EXTRUDE
+//#define PREVENT_LENGTHY_EXTRUDE
 #define EXTRUDE_MAXLENGTH 200
 
 //===========================================================================
@@ -877,8 +929,8 @@
  * details can be tuned in Configuration_adv.h
  */
 
-#define THERMAL_PROTECTION_HOTENDS // Enable thermal protection for all extruders
-#define THERMAL_PROTECTION_BED     // Enable thermal protection for the heated bed
+//#define THERMAL_PROTECTION_HOTENDS // Enable thermal protection for all extruders
+//#define THERMAL_PROTECTION_BED   // Enable thermal protection for the heated bed
 #define THERMAL_PROTECTION_CHAMBER // Enable thermal protection for the heated chamber
 #define THERMAL_PROTECTION_COOLER  // Enable thermal protection for the laser cooling
 
@@ -1196,14 +1248,14 @@
  * Override with M92
  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
  */
-#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80, 400, 500 }
+#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80, 400 }     // X, Y, Bed(Z). No E axis on a laser machine.
 
 /**
  * Default Max Feed Rate (linear=mm/s, rotational=°/s)
  * Override with M203
  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
  */
-#define DEFAULT_MAX_FEEDRATE          { 300, 300, 5, 25 }
+#define DEFAULT_MAX_FEEDRATE          { 400, 400, 8 }      // (mm/s) Laser heads travel fast; the bed screw is slow.
 
 //#define LIMITED_MAX_FR_EDITING        // Limit edit via M203 or LCD to DEFAULT_MAX_FEEDRATE * 2
 #if ENABLED(LIMITED_MAX_FR_EDITING)
@@ -1216,7 +1268,7 @@
  * Override with M201
  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
  */
-#define DEFAULT_MAX_ACCELERATION      { 3000, 3000, 100, 10000 }
+#define DEFAULT_MAX_ACCELERATION      { 3000, 3000, 100 }
 
 //#define LIMITED_MAX_ACCEL_EDITING     // Limit edit via M201 or LCD to DEFAULT_MAX_ACCELERATION * 2
 #if ENABLED(LIMITED_MAX_ACCEL_EDITING)
@@ -1704,10 +1756,34 @@
  */
 //#define Z_IDLE_HEIGHT Z_HOME_POS
 
-//#define Z_HOMING_HEIGHT  4      // (mm) Minimal Z height before homing (G28) for Z clearance above the bed, clamps, ...
+// Laser Diode Machine: never raise the bed when homing. Without this, Z_HOMING_HEIGHT falls
+// back to Z_CLEARANCE_BETWEEN_PROBES and G28 lifts the bed 5 mm, which throws off the laser
+// focus and can drive an unhomed bed axis into its limit.
+#define Z_HOMING_HEIGHT  0        // (mm) Minimal Z height before homing (G28) for Z clearance above the bed, clamps, ...
                                   // Be sure to have this much clearance over your Z_MAX_POS to prevent grinding.
 
 //#define Z_AFTER_HOMING  10      // (mm) Height to move to after homing Z
+
+/**
+ * Laser Diode Machine: no Z homing
+ *
+ * The Z axis only raises and lowers the bed for focus, so it has no endstop and must not
+ * take part in homing. With this enabled, G28 homes X and Y only, 'G28 Z' does nothing,
+ * and Z is marked trusted at its current position after homing so manual moves stay allowed.
+ *
+ * USE_ZMIN_PLUG must stay enabled to satisfy the endstop/home-direction sanity check
+ * (SanityCheck.h:2295), even though no switch is wired to the Z MIN plug.
+ */
+#define NO_HOMING_Z_AXIS
+
+/**
+ * Laser Diode Machine: call the Z axis "Bed" on the LCD
+ *
+ * The Z axis carries the bed, not a nozzle, so the UI names it accordingly:
+ * "Move Bed" in the menus and a 'B' in place of 'Z' on the status screen.
+ * G-code keeps using 'Z' so any laser CAM output stays compatible.
+ */
+#define Z_AXIS_IS_BED
 
 // Direction of endstops when homing; 1=MAX, -1=MIN
 // :[-1,1]
@@ -1724,8 +1800,8 @@
 // @section geometry
 
 // The size of the printable area
-#define X_BED_SIZE 200
-#define Y_BED_SIZE 200
+#define X_BED_SIZE 400 // 200
+#define Y_BED_SIZE 400 // 200
 
 // Travel limits (linear=mm, rotational=°) after homing, corresponding to endstop positions.
 #define X_MIN_POS 0
@@ -1733,7 +1809,7 @@
 #define Z_MIN_POS 0
 #define X_MAX_POS X_BED_SIZE
 #define Y_MAX_POS Y_BED_SIZE
-#define Z_MAX_POS 200
+#define Z_MAX_POS 100 // 200
 //#define I_MIN_POS 0
 //#define I_MAX_POS 50
 //#define J_MIN_POS 0
@@ -2494,7 +2570,7 @@
  * SD Card support is disabled by default. If your controller has an SD slot,
  * you must uncomment the following option or it won't work.
  */
-//#define SDSUPPORT
+#define SDSUPPORT
 
 /**
  * SD CARD: ENABLE CRC

@@ -44,7 +44,10 @@ uint8_t SpindleLaser::power,                                          // Actual 
         SpindleLaser::last_power_applied; // = 0                      // Basic power state tracking
 
 #if ENABLED(LASER_FEATURE)
-  cutter_test_pulse_t SpindleLaser::testPulse = 50;                   // (ms) Test fire pulse default duration
+  #ifndef LASER_TEST_PULSE_DEFAULT
+    #define LASER_TEST_PULSE_DEFAULT 50
+  #endif
+  cutter_test_pulse_t SpindleLaser::testPulse = LASER_TEST_PULSE_DEFAULT; // (ms) Test fire pulse default duration
   uint8_t SpindleLaser::last_block_power; // = 0                      // Track power changes for dynamic inline power
   feedRate_t SpindleLaser::feedrate_mm_m = 1500,
              SpindleLaser::last_feedrate_mm_m; // = 0                 // (mm/min) Track feedrate changes for dynamic power

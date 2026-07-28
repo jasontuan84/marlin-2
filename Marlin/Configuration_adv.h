@@ -1099,7 +1099,7 @@
 
 // @section motion
 
-#define AXIS_RELATIVE_MODES { false, false, false, false }
+#define AXIS_RELATIVE_MODES { false, false, false }
 
 // Add a Duplicate option for well-separated conjoined nozzles
 //#define MULTI_NOZZLE_DUPLICATION
@@ -1349,7 +1349,7 @@
 // @section lcd
 
 #if HAS_MANUAL_MOVE_MENU
-  #define MANUAL_FEEDRATE { 50*60, 50*60, 4*60, 2*60 } // (mm/min) Feedrates for manual moves along X, Y, Z, E from panel
+  #define MANUAL_FEEDRATE { 50*60, 50*60, 4*60 } // (mm/min) Feedrates for manual moves along X, Y, Bed(Z) from panel
   #define FINE_MANUAL_MOVE 0.025    // (mm) Smallest manual move (< 0.1mm) applying to Z on most machines
   #if IS_ULTIPANEL
     #define MANUAL_E_MOVES_RELATIVE // Display extruder move distance rather than "position"
@@ -3331,14 +3331,16 @@
  * See https://marlinfw.org/docs/configuration/2.0.9/laser_spindle.html for more config details.
  */
 //#define SPINDLE_FEATURE
-//#define LASER_FEATURE
+#define LASER_FEATURE                          // Laser Diode Machine: laser instead of a hotend
 #if EITHER(SPINDLE_FEATURE, LASER_FEATURE)
-  #define SPINDLE_LASER_ACTIVE_STATE    LOW    // Set to "HIGH" if SPINDLE_LASER_ENA_PIN is active HIGH
+  #define SPINDLE_LASER_ACTIVE_STATE   HIGH    // ENA drives the old heater MOSFET (D10), which is active HIGH
 
   #define SPINDLE_LASER_USE_PWM                // Enable if your controller supports setting the speed/power
   #if ENABLED(SPINDLE_LASER_USE_PWM)
     #define SPINDLE_LASER_PWM_INVERT    false  // Set to "true" if the speed/power goes up when you want it to go slower
+    #ifndef __PLAT_NATIVE_SIM__                // The simulator HAL has no hardware PWM, so leave the frequency undefined there
     #define SPINDLE_LASER_FREQUENCY     2500   // (Hz) Spindle/laser frequency (only on supported HALs: AVR, ESP32, and LPC)
+    #endif
                                                // ESP32: If SPINDLE_LASER_PWM_PIN is onboard then <=78125Hz. For I2S expander
                                                //  the frequency determines the PWM resolution. 2500Hz = 0-100, 977Hz = 0-255, ...
                                                //  (250000 / SPINDLE_LASER_FREQUENCY) = max value.
@@ -3415,8 +3417,9 @@
     #endif
 
     // Define the minimum and maximum test pulse time values for a laser test fire function
-    #define LASER_TEST_PULSE_MIN           1   // (ms) Used with Laser Control Menu
-    #define LASER_TEST_PULSE_MAX         999   // (ms) Caution: Menu may not show more than 3 characters
+    #define LASER_TEST_PULSE_MIN          10   // (ms) Used with Laser Control Menu
+    #define LASER_TEST_PULSE_MAX        2000   // (ms) Needs CUTTER_MENU_PULSE_TYPE of 4 digits (see spindle_laser_types.h)
+    #define LASER_TEST_PULSE_DEFAULT    2000   // (ms) Test Pulse duration preselected in the Laser Control menu
 
     #define SPINDLE_LASER_POWERUP_DELAY   50   // (ms) Delay to allow the spindle/laser to come up to speed/power
     #define SPINDLE_LASER_POWERDOWN_DELAY 50   // (ms) Delay to allow the spindle to stop
@@ -3454,7 +3457,25 @@
      * CUTTER_MODE_CONTINUOUS. The option allows M3 laser power to be committed without waiting
      * for a planner synchronization
      */
-    //#define LASER_POWER_SYNC
+    /**
+     * Accept M106/M107 as laser power commands (LightBurn compatibility)
+     *
+     * LightBurn's "Marlin" device profile drives the laser with 'M106 S<0-255>' and turns it
+     * off with 'M107'. It never emits M3/M4/M5. Those are normally fan commands, and this
+     * machine has no fans at all (FAN_COUNT is 0), so M106/M107 are free to mean "laser".
+     *
+     * With this enabled, M106 sets cutter power through the normal laser path, so inline
+     * power, LASER_POWER_TRAP, the safety timeout and the LCD Laser menu all keep working.
+     * The first M106 also switches the cutter into continuous inline mode, so power changes
+     * queue through the planner instead of stalling the motion on every change, which is what
+     * raster engraving needs.
+     *
+     * Set LightBurn's device "S-Value Max" to 255 to match CUTTER_POWER_UNIT PWM255.
+     * M3/M4/M5 keep working, so G-code from other tools is unaffected.
+     */
+    #define M106_AS_LASER_POWER
+
+    #define LASER_POWER_SYNC
 
     /**
      * Scale the laser's power in proportion to the movement rate.
@@ -3463,7 +3484,7 @@
      * - Ramps the power up every N steps to approximate the speed trapezoid.
      * - Due to the limited power resolution this is only approximate.
      */
-    //#define LASER_POWER_TRAP
+    #define LASER_POWER_TRAP
 
     //
     // Laser I2C Ammeter (High precision INA226 low/high side module)

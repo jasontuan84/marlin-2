@@ -731,7 +731,7 @@ private:
 
   static void M105();
 
-  #if HAS_FAN
+  #if HAS_FAN || ENABLED(M106_AS_LASER_POWER)
     static void M106();
     static void M107();
   #endif

@@ -393,7 +393,7 @@ void GcodeSuite::G28() {
                  && homeU == homeX, && homeV == homeX, && homeW == homeX
                ),
                NUM_AXIS_LIST(
-                 doX = home_all || homeX, doY = home_all || homeY, doZ = home_all || homeZ,
+                 doX = home_all || homeX, doY = home_all || homeY, doZ = DISABLED(NO_HOMING_Z_AXIS) && (home_all || homeZ),
                  doI = home_all || homeI, doJ = home_all || homeJ, doK = home_all || homeK,
                  doU = home_all || homeU, doV = home_all || homeV, doW = home_all || homeW
                );
@@ -610,6 +610,13 @@ void GcodeSuite::G28() {
       safe_delay(SENSORLESS_STALLGUARD_DELAY); // Short delay needed to settle
     #endif
   #endif // HAS_HOMING_CURRENT
+
+  #if ENABLED(NO_HOMING_Z_AXIS)
+    // The Bed (Z) axis has no endstop and never homes. Mark it homed and trusted where it
+    // stands so 'all_axes_homed()' is satisfied and the LCD stops asking for a Z home.
+    set_axis_homed(Z_AXIS);
+    set_axis_trusted(Z_AXIS);
+  #endif
 
   ui.refresh();
 

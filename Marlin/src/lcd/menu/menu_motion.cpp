@@ -82,12 +82,17 @@ void lcd_move_axis(const AxisEnum axis) {
   if (ui.should_draw()) {
     MenuEditItemBase::itemIndex = axis;
     const float pos = ui.manual_move.axis_value(axis);
+    #if ENABLED(Z_AXIS_IS_BED)
+      FSTR_P const move_label = axis == Z_AXIS ? GET_TEXT_F(MSG_MOVE_BED) : GET_TEXT_F(MSG_MOVE_N);
+    #else
+      FSTR_P const move_label = GET_TEXT_F(MSG_MOVE_N);
+    #endif
     if (parser.using_inch_units()) {
       const float imp_pos = LINEAR_UNIT(pos);
-      MenuEditItemBase::draw_edit_screen(GET_TEXT_F(MSG_MOVE_N), ftostr63(imp_pos));
+      MenuEditItemBase::draw_edit_screen(move_label, ftostr63(imp_pos));
     }
     else
-      MenuEditItemBase::draw_edit_screen(GET_TEXT_F(MSG_MOVE_N), ui.manual_move.menu_scale >= 0.1f ? (LARGE_AREA_TEST ? ftostr51sign(pos) : ftostr41sign(pos)) : ftostr63(pos));
+      MenuEditItemBase::draw_edit_screen(move_label, ui.manual_move.menu_scale >= 0.1f ? (LARGE_AREA_TEST ? ftostr51sign(pos) : ftostr41sign(pos)) : ftostr63(pos));
   }
 }
 
@@ -146,7 +151,9 @@ void _menu_move_distance(const AxisEnum axis, const screenFunc_t func, const int
   ui.manual_move.screen_ptr = func;
   START_MENU();
   if (LCD_HEIGHT >= 4) {
-    if (axis < NUM_AXES)
+    if (TERN0(Z_AXIS_IS_BED, axis == Z_AXIS))
+      STATIC_ITEM(MSG_MOVE_BED, SS_DEFAULT|SS_INVERT);
+    else if (axis < NUM_AXES)
       STATIC_ITEM_N(axis, MSG_MOVE_N, SS_DEFAULT|SS_INVERT);
     else {
       TERN_(MANUAL_E_MOVES_RELATIVE, ui.manual_move.e_origin = current_position.e);
@@ -225,7 +232,12 @@ void menu_move() {
     }
     #if HAS_Z_AXIS
       #define _AXIS_MOVE(N) SUBMENU_N(N, MSG_MOVE_N, []{ _menu_move_distance(AxisEnum(N), []{ lcd_move_axis(AxisEnum(N)); }); });
-      REPEAT_S(2, NUM_AXES, _AXIS_MOVE);
+      #if ENABLED(Z_AXIS_IS_BED)
+        SUBMENU(MSG_MOVE_BED, []{ _menu_move_distance(Z_AXIS, []{ lcd_move_axis(Z_AXIS); }); });
+        REPEAT_S(3, NUM_AXES, _AXIS_MOVE);  // Any axes beyond the bed keep their letter
+      #else
+        REPEAT_S(2, NUM_AXES, _AXIS_MOVE);
+      #endif
     #endif
   }
   else

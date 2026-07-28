@@ -313,6 +313,8 @@ namespace Language_en {
   LSTR MSG_MOVE_Y                         = _UxGT("Move Y");
   LSTR MSG_MOVE_Z                         = _UxGT("Move Z");
   LSTR MSG_MOVE_N                         = _UxGT("Move @");
+  LSTR MSG_MOVE_BED                       = _UxGT("Move Bed");   // Z_AXIS_IS_BED: the Z axis raises/lowers the laser bed
+  LSTR MSG_BED_AXIS                       = _UxGT("Bed");        // Z_AXIS_IS_BED: axis name shown in place of "Z"
   LSTR MSG_MOVE_E                         = _UxGT("Move Extruder");
   LSTR MSG_MOVE_EN                        = _UxGT("Move *");
   LSTR MSG_HOTEND_TOO_COLD                = _UxGT("Hotend too cold");

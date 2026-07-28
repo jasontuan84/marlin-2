@@ -190,7 +190,9 @@
 //#define BLUETOOTH
 
 // Name displayed in the LCD "Ready" message and Info menu
-//#define CUSTOM_MACHINE_NAME "3D Printer"
+// Setting this rather than editing the board's DEFAULT_MACHINE_NAME keeps the name correct on
+// any board, and it also reaches the Info menu and the M115 reply to hosts.
+#define CUSTOM_MACHINE_NAME "Marlin-2 Laser"
 
 // Printer's unique ID, used by some programs to differentiate between machines.
 // Choose your own or use a service like https://www.uuidgenerator.net/version4

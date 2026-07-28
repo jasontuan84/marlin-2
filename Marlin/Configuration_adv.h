@@ -1444,6 +1444,16 @@
     #endif
   #endif
 
+  /**
+   * Laser Diode Machine: replace the printer status screen with a laser one.
+   *
+   * Drops the hotend, bed and fan readouts, which this machine does not have, and shows the
+   * position, a laser power bar, the cutter mode and job progress instead. Implemented in
+   * src/lcd/dogm/status_screen_laser_DOGM.cpp and registered in ini/features.ini.
+   * 128x64 DOGM panels only.
+   */
+  #define LASER_STATUS_SCREEN
+
   // Scroll a longer status message into view
   //#define STATUS_MESSAGE_SCROLLING
 
@@ -1500,7 +1510,7 @@
 #if HAS_DISPLAY && EITHER(SDSUPPORT, SET_PROGRESS_MANUALLY)
   #define SHOW_PROGRESS_PERCENT           // Show print progress percentage (doesn't affect progress bar)
   #define SHOW_ELAPSED_TIME               // Display elapsed printing time (prefix 'E')
-  //#define SHOW_REMAINING_TIME           // Display estimated time to completion (prefix 'R')
+  #define SHOW_REMAINING_TIME             // Display estimated time to completion (prefix 'R')
   #if ENABLED(SET_INTERACTION_TIME)
     #define SHOW_INTERACTION_TIME         // Display time until next user interaction ('C' = filament change)
   #endif

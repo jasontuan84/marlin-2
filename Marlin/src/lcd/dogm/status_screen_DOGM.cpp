@@ -483,6 +483,11 @@ FORCE_INLINE void _draw_axis_value(const AxisEnum axis, const char *value, const
 
 #endif // HAS_EXTRA_PROGRESS
 
+// LASER_STATUS_SCREEN provides its own draw_status_screen() in status_screen_laser_DOGM.cpp.
+// Only this function is excluded: draw_status_message() below is still compiled, because the
+// laser screen reuses it.
+#if DISABLED(LASER_STATUS_SCREEN)
+
 /**
  * Draw the Status Screen for a 128x64 DOGM (U8glib) display.
  *
@@ -882,6 +887,8 @@ void MarlinUI::draw_status_screen() {
     draw_status_message(blink);
   }
 }
+
+#endif // !LASER_STATUS_SCREEN
 
 /**
  * Draw the Status Message area

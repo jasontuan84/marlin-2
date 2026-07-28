@@ -154,6 +154,39 @@ python3 analysis/laser-machine/tools/make_bootscreen.py
 nm -C .pio/build/simulator_macos_release/MarlinSimulator | grep -c custom_start_bmp   # -> 1
 ```
 
+### 9. Main screen riêng cho máy laser
+
+Nguồn ý tưởng: `screen-main-draft-idea.png`. Chi tiết đối chiếu từng thành phần ở
+`07-status-screen.md`.
+
+| File | Việc |
+|---|---|
+| `Marlin/src/lcd/dogm/status_screen_laser_DOGM.cpp` | Bản laser, guard bằng `LASER_STATUS_SCREEN` |
+| `Marlin/src/lcd/dogm/status_screen_DOGM.cpp` | Bọc **chỉ** `draw_status_screen()` trong `#if DISABLED(LASER_STATUS_SCREEN)`, đúng 2 dòng |
+| `ini/features.ini` | Đăng ký file mới theo option |
+| `Configuration_adv.h` | Thêm `LASER_STATUS_SCREEN`, bật `SHOW_REMAINING_TIME` |
+
+Bố cục: trạng thái máy + thời gian còn lại + công suất ở header, X/Y một cột và B/F một cột,
+rồi hai bar `PWR` và `JOB` xếp thẳng nhau, cuối cùng là dòng status.
+
+Bỏ khỏi draft vì firmware không có: `TEMP` (không còn cảm biến nào), `FAN` (fan đã xoá, và
+`M106` trên nhánh này là công suất laser), `POWER 24.0W` (không biết công suất quang),
+`SIZE` (không biết bounding box), `Air: ON` (`AIR_ASSIST` đang tắt), và hàng nút
+`JOG/POWER/START/PAUSE/STOP` (panel không có cảm ứng).
+
+Sửa hai chỗ draft sai với máy này: `12.0K` là đơn vị RPM, nhưng `CUTTER_POWER_UNIT PWM255`
+nên công suất là 0..255; và trục thứ ba là bàn nâng hạ nên nhãn là `B` chứ không phải `Z`.
+
+Thêm hai thứ draft chưa nghĩ tới: `cutter.cutter_mode` (`STD`/`CONT`/`DYN`, cho biết công suất
+đang đi trực tiếp hay theo planner block) và `?` nhấp nháy cho trục chưa home.
+
+Kiểm chứng: build `simulator_macos_release` SUCCESS, đúng **một** định nghĩa
+`MarlinUI::draw_status_screen` trong binary đã link và các biến static của nó là của bản laser.
+
+```sh
+nm -C .pio/build/simulator_macos_release/MarlinSimulator | grep -c "T MarlinUI::draw_status_screen"   # -> 1
+```
+
 ## Đang chờ quyết định
 
 - **`M105`**: giữ lại làm bắt tay host hay bỏ hẳn. Xem `02-removals.md`. Đề xuất giữ.
@@ -163,7 +196,6 @@ nm -C .pio/build/simulator_macos_release/MarlinSimulator | grep -c custom_start_
 
 ## Chưa làm
 
-- Nhìn bằng mắt trên LCD: bootscreen, status screen, nhãn Bed, menu Laser, Test Pulse 2000 ms
-- Đọc file G-code laser từ SD ảo trong simulator
-- Status screen riêng cho máy laser (bootscreen đã xong, xem `06-bootscreen.md`)
+- Nhìn bằng mắt trên LCD: menu Laser, Test Pulse 2000 ms
+- Đọc file G-code laser từ SD ảo trong simulator, để thấy bar `JOB` và remaining time chạy thật
 - Danh sách đề xuất đầy đủ những thứ cần thêm cho máy laser

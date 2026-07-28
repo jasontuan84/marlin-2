@@ -3362,10 +3362,14 @@
     //#define AIR_EVACUATION_PIN        42     // Override the default Cutter Vacuum or Laser Blower pin
   #endif
 
-  //#define AIR_ASSIST                         // Air Assist control with G-codes M8-M9
+  #define AIR_ASSIST                           // Air Assist control with G-codes M8-M9
   #if ENABLED(AIR_ASSIST)
+    // LOW suits the usual opto-isolated relay module, whose IN is pulled to GND to trigger.
+    // Get this backwards and the pump runs from the moment the board powers up, before the
+    // firmware initialises the pin. Test with the pump unplugged first.
     #define AIR_ASSIST_ACTIVE           LOW    // Active state on air assist pin
-    //#define AIR_ASSIST_PIN            44     // Override the default Air Assist pin
+    // AIR_ASSIST_PIN is set with the other machine pins in Configuration.h. Marlin provides
+    // no default for it, so leaving it undefined here would not compile.
   #endif
 
   //#define SPINDLE_SERVO                      // A servo converting an angle to spindle power

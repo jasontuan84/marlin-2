@@ -115,6 +115,15 @@
  *                         Do NOT run the laser module itself through this MOSFET: it switches
  *                         the low side, and the shared ground the TTL signal needs would
  *                         bypass it.
+ * AIR_ASSIST_PIN        - Switches the air assist pump or solenoid via a relay/SSR. This must
+ *                         be a plain GPIO, not one of the FAN/HEATER MOSFET outputs: those
+ *                         switch the low side of the 12/24V rail, so their output is not a
+ *                         ground-referenced logic level and a relay module's IN cannot use it.
+ *                         Same trap as the laser ENA line above, see 01-laser-power-control.md.
+ *                         SKR v1.4: P1_00, the PWR-DET header. Spare because PSU_CONTROL and
+ *                         POWER_LOSS_RECOVERY are both off. See 08-air-assist.md for the full
+ *                         pin survey and for the direct-drive alternative (P2_03/FAN0) if the
+ *                         pump is 12/24V DC and no relay is wanted.
  * FAN0_PIN..FAN7_PIN    - All disabled. A laser machine has no part cooling fan. Dropping
  *                         every fan pin takes FAN_COUNT to 0, which removes the fan icon and
  *                         fan menu items from the LCD and compiles the fan code out entirely.
@@ -124,9 +133,11 @@
   // Simulator (emulated RAMPS). Its SanityCheck requires the PWM pin to be 4, 6 or 11.
   #define SPINDLE_LASER_ENA_PIN               10
   #define SPINDLE_LASER_PWM_PIN                6
+  #define AIR_ASSIST_PIN                      11
 #else
   #define SPINDLE_LASER_ENA_PIN            P2_07
   #define SPINDLE_LASER_PWM_PIN            P2_00
+  #define AIR_ASSIST_PIN                   P1_00
 #endif
 #define FAN0_PIN                              -1
 #define FAN1_PIN                              -1

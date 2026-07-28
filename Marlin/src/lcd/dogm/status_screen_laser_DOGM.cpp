@@ -32,7 +32,7 @@
  *   | IDLE          R17:45                  255 |  state, time left, power (inverted firing)
  *   |--------------------------------------------|
  *   | X  123.45  |  B   12.34                   |  logical position, 0.01 mm
- *   | Y   67.89  |  F100%                       |  bed height, feed override
+ *   | Y   67.89  |  F100%              AIR      |  bed height, feed override, air assist
  *   |--------------------------------------------|
  *   | PWR [##############----]           CONT   |  laser power bar, cutter mode
  *   | JOB [##########--------]            70%   |  job progress bar, percent
@@ -141,6 +141,9 @@ void MarlinUI::draw_status_screen() {
   static char power_str[8];
   static u8g_uint_t power_bar_width = 0;
   static bool firing = false;
+  #if ENABLED(AIR_ASSIST)
+    static bool air_on = false;
+  #endif
   #if HAS_PRINT_PROGRESS
     static char progress_str[5];
     static u8g_uint_t progress_bar_width = 0;
@@ -167,6 +170,8 @@ void MarlinUI::draw_status_screen() {
       // Bar tracks the commanded power against full scale in the configured unit.
       const uint16_t pwr_pct = _MIN(uint16_t(100), uint16_t(upwr * 100UL / (LSR_PWR_FULL)));
       power_bar_width = u8g_uint_t(((LSR_BAR_W) - 2) * pwr_pct / 100);
+      // air_assist_state() reads the pin, so sample it once here rather than once per page.
+      TERN_(AIR_ASSIST, air_on = cutter.air_assist_state());
     #else
       power_str[0] = '\0';
       power_bar_width = 0;
@@ -257,6 +262,21 @@ void MarlinUI::draw_status_screen() {
     lcd_put_lchar('F');
     lcd_put_u8str(i16tostr3rj(feedrate_percentage));
     lcd_put_lchar('%');
+
+    #if ENABLED(AIR_ASSIST)
+      // Inverted while the air is on, the same language the power block uses, so "something
+      // is running" always reads as a filled block anywhere on this screen. Air assist is a
+      // set-and-forget control, which is why it shares the right column with the feed override.
+      const u8g_uint_t ax = LSR_RIGHT_X(3);
+      if (air_on) {
+        u8g.drawBox(ax - 2, (LSR_POS2_BASELINE) - (INFO_FONT_ASCENT), 3 * (INFO_FONT_WIDTH) + 2, (INFO_FONT_ASCENT) + 1);
+        u8g.setColorIndex(0);
+        lcd_put_u8str(ax - 1, LSR_POS2_BASELINE, F("AIR"));
+        u8g.setColorIndex(1);
+      }
+      else
+        lcd_put_u8str(ax, LSR_POS2_BASELINE, F("AIR"));
+    #endif
   }
 
   if (PAGE_CONTAINS(LSR_RULE2_Y, LSR_RULE2_Y))

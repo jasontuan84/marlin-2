@@ -187,6 +187,33 @@ Kiểm chứng: build `simulator_macos_release` SUCCESS, đúng **một** địn
 nm -C .pio/build/simulator_macos_release/MarlinSimulator | grep -c "T MarlinUI::draw_status_screen"   # -> 1
 ```
 
+### 10. Air Assist
+
+Chi tiết khảo sát chân và đấu nối ở `08-air-assist.md`.
+
+Marlin đã có sẵn `M8`/`M9`, API `air_assist_*`, mục menu "Air Assist Toggle", và cả dòng đăng ký
+trong `features.ini`. Phần phải tự làm chỉ là chọn chân và thêm chỉ báo lên màn hình chính.
+
+| Thay đổi | Giá trị |
+|---|---|
+| `AIR_ASSIST` | bật (`Configuration_adv.h`) |
+| `AIR_ASSIST_ACTIVE` | `LOW`, đúng với module relay opto phổ thông |
+| `AIR_ASSIST_PIN` | `P1_00` (PWR-DET) cho board thật, `11` cho simulator |
+| Chỉ báo `AIR` trên main screen | Đảo màu khi bật, cuối dòng 2 của khối position |
+
+**Bẫy đã gặp:** upstream ghi `//#define AIR_ASSIST_PIN 44 // Override the default Air Assist pin`
+nhưng **cây nguồn này không có giá trị mặc định nào**, và cũng không có `#error` trong
+`SanityCheck.h`. Bật `AIR_ASSIST` mà không tự định nghĩa chân thì lỗi "undeclared identifier"
+ở tận trong `spindle_laser.cpp`.
+
+**Vì sao `P1_00` chứ không phải một chân FAN:** ngõ FAN/HEATER là MOSFET đóng cắt phía âm, nên
+ngõ ra không phải mức logic tham chiếu GND và không kích được ngõ IN của module relay. Đúng cái
+bẫy đã gặp với đường ENA của laser. Nếu bơm khí là DC 12/24V thì ngược lại: nối thẳng vào
+`P2_03` (FAN0) và bỏ relay.
+
+Kiểm chứng: build SUCCESS, `GcodeSuite::M8`, `M9` và cả ba hàm `SpindleLaser::air_assist_*` đều
+có trong binary đã link.
+
 ## Đang chờ quyết định
 
 - **`M105`**: giữ lại làm bắt tay host hay bỏ hẳn. Xem `02-removals.md`. Đề xuất giữ.

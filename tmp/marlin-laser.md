@@ -1,0 +1,22 @@
+- Tôi muốn customize Marlin dùng cho Laser
+  - Yêu cầu thực hiện
+    - Tạo branch mới lab/marlin-laser
+    - Sửa đổi code theo yêu cầu và chạy Simulator
+    - Trong quá trình làm hãy tài liệu hoá và thường xuyên update vào thư mục ./analysis/laser-machine
+  - Yêu cầu customize cho Laser
+    - Laser machine chạy với hai trục độc lập X và Y (có thể Dual Y) hoặc cũng có thể chạy dạng Core XY
+    - Trục Z bây giờ cần đổi tên là Bed để có thể adjustment nâng bàn hoặc hạ bàn
+    - Đầu nung sẽ được sử dụng để điều khiển Laser Diode Module, sử dụng để turn on và turn off module laser (chú ý có cả điều khiển power của laser module)
+    - Bàn nhiệt sẽ không cần để sử dụng nữa
+    - Điều khiển tời nhựa cũng không cần thiết và không được sử dụng
+    - Tôi muốn bạn phân tích để customize cho Laser Diode Machine với các yêu cầu trên:
+      - Thay đổi LCD để phù hợp 
+      - Thay đổi cơ chế đọc GCode để có thể đọc được các file gcode cho máy laser từ SDCard các file GCode
+      - Chức năng Homing giờ chỉ còn sử dụng cho X và Y
+      - Điều khiển Module Laser với Power support
+      - Bổ xung thêm vào menu của LCD các chức năng như là Laser Test (người có thể test laser bắn ra với 2s)
+      - Các hiển thị dành cho Fans cũng không còn cần thiết hãy bỏ đi
+      - Bạn đề xuất thêm những thứ cần bỏ đi và cần thêm vào để sử dụng với Laser Machine
+      - Hãy tìm hoặc tự vẽ các icon mới nếu cần thiết.
+      - Tôi nghĩ là các phần cảm biến nhiệt độ cũng nên bỏ đi.
+      - Tôi có thể đã nhầm về việc sử dụng đầu nung làm điều khiển module laser với power. Chúng ta cần bàn thêm để tìm ra phương án tốt nhất cho việc điều khiển module laser với power.

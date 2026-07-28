@@ -1,6 +1,6 @@
 #
-# sim_laser_libpatch.py
-# PlatformIO pre: script for simulator builds of the Laser Diode Machine config
+# sim_no_printer_libpatch.py
+# PlatformIO pre: script for simulator builds of the machines with no printer parts
 #
 # MarlinSimUI assumes the machine is a 3D printer. Two of its assumptions break a laser
 # machine, both at build/startup time rather than at runtime, and both are fixed here.
@@ -11,7 +11,7 @@
 #
 #   KinematicSystem.cpp:205:84: error: 'E0' is not a member of 'AxisIndex'
 #
-# A laser machine has no extruder, so this makes E0 unconditional in the enum. E0 is the last
+# A CNC or laser machine has no extruder, so this makes E0 unconditional in the enum. E0 is the last
 # entry before COUNT, so nothing else shifts, and with EXTRUDERS 0 it is never used at runtime.
 #
 # Patch 2: 'virtual_printer.cpp' guards the Fan0 component with '#ifdef FAN0_PIN'. Marlin's
@@ -35,7 +35,7 @@ if pioutil.is_pio_build():
         (
             "MarlinSimUI/src/MarlinSimulator/hardware/KinematicSystem.cpp",
             "  #if EXTRUDERS > 0\n    E0,\n  #endif\n",
-            "  E0,  // Patched: unconditional so EXTRUDERS 0 (laser machine) still compiles\n",
+            "  E0,  // Patched: unconditional so EXTRUDERS 0 (no extruder) still compiles\n",
             "AxisIndex for a machine with no extruder",
         ),
         (

@@ -487,6 +487,8 @@ FORCE_INLINE void _draw_axis_value(const AxisEnum axis, const char *value, const
  * Called as needed to update the current display stripe.
  * Use the PAGE_CONTAINS macros to avoid pointless draw calls.
  */
+#if DISABLED(CNC_STATUS_SCREEN)   // The CNC machine draws its own, see status_screen_cnc_DOGM.cpp
+
 void MarlinUI::draw_status_screen() {
   constexpr int xystorage = TERN(INCH_MODE_SUPPORT, 8, 5);
   static char xstring[TERN(LCD_SHOW_E_TOTAL, 12, xystorage)];
@@ -880,6 +882,8 @@ void MarlinUI::draw_status_screen() {
     draw_status_message(blink);
   }
 }
+
+#endif // !CNC_STATUS_SCREEN
 
 /**
  * Draw the Status Message area

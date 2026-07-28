@@ -1444,6 +1444,18 @@
     #endif
   #endif
 
+  /**
+   * CNC Status Screen (graphical displays only)
+   *
+   * Replace the printer status screen with one built for milling. The hotend, bed and fan
+   * readouts have nothing to show on this machine, so that space goes to a three-axis
+   * digital read-out at 0.01 mm, the spindle state and RPM, the feed override, the active
+   * work offset (G54..G59) and job progress.
+   *
+   * See Marlin/src/lcd/dogm/status_screen_cnc_DOGM.cpp.
+   */
+  #define CNC_STATUS_SCREEN
+
   // Scroll a longer status message into view
   //#define STATUS_MESSAGE_SCROLLING
 

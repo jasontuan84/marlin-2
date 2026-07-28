@@ -91,6 +91,62 @@
   #define MOTHERBOARD BOARD_RAMPS_14_EFB
 #endif
 
+/**
+ * ===========================================================================
+ *  CNC MACHINE: how the spindle is wired
+ * ===========================================================================
+ *
+ * Pick exactly one. Everything else about the spindle follows from this choice,
+ * so switching between the two is a one-line change.
+ *
+ * CNC_SPINDLE_RELAY_ONLY
+ *   The spindle is switched by a relay or contactor. It runs at whatever speed
+ *   its own dial is set to. M3/M4 turn it on, M5 turns it off, and any S value
+ *   is ignored. Only SPINDLE_LASER_ENA_PIN is used, so this needs one wire plus
+ *   ground to the relay module.
+ *
+ * CNC_SPINDLE_WITH_VFD
+ *   A VFD (or a spindle driver with a speed input) sets RPM from the firmware.
+ *   'M3 S12000' means 12000 RPM. This adds SPINDLE_LASER_PWM_PIN on top of the
+ *   enable line. Most VFDs take 0-10V on their analog input, so the PWM output
+ *   goes through a PWM-to-0-10V converter module (or an RC filter plus an
+ *   op-amp). Do not feed a raw 5V/3.3V PWM signal into a 0-10V input and expect
+ *   full speed: it will top out at roughly half.
+ *
+ * Both cases keep the same G-code and the same LCD menu, so a program written
+ * for one runs on the other. With a relay the S value is simply ignored.
+ */
+#define CNC_SPINDLE_WITH_VFD
+//#define CNC_SPINDLE_RELAY_ONLY
+
+/**
+ * CNC machine pin overrides
+ *
+ * Defined here so the board pins file, which is included later, keeps these
+ * instead of assigning its own defaults.
+ *
+ * SPINDLE_LASER_ENA_PIN - Relay / VFD run input. One wire plus ground.
+ * SPINDLE_LASER_PWM_PIN - VFD speed input, through a PWM-to-0-10V converter.
+ *                         Only used with CNC_SPINDLE_WITH_VFD.
+ * FAN0_PIN..FAN7_PIN    - All disabled. A CNC has no part cooling fan, and
+ *                         dropping every fan pin takes FAN_COUNT to 0, which
+ *                         removes the fan icon, the fan menu items and
+ *                         M106/M107 from the firmware entirely.
+ */
+#ifdef __PLAT_NATIVE_SIM__
+  // Simulated RAMPS. Its SanityCheck restricts the cutter PWM pin to 4, 6 or 11.
+  #define SPINDLE_LASER_ENA_PIN                4
+  #define SPINDLE_LASER_PWM_PIN                6
+#endif
+#define FAN0_PIN                              -1
+#define FAN1_PIN                              -1
+#define FAN2_PIN                              -1
+#define FAN3_PIN                              -1
+#define FAN4_PIN                              -1
+#define FAN5_PIN                              -1
+#define FAN6_PIN                              -1
+#define FAN7_PIN                              -1
+
 // @section serial
 
 /**
@@ -123,6 +179,11 @@
  * Currently Ethernet (-2) is only supported on Teensy 4.1 boards.
  * :[-2, -1, 0, 1, 2, 3, 4, 5, 6, 7]
  */
+#ifdef __PLAT_NATIVE_SIM__
+  // MarlinSimUI routes its TCP socket on port 8099 to serial stream 3, so exposing port 3 as
+  // the second serial port lets a host (or 'nc localhost 8099') drive the simulated machine.
+  #define SERIAL_PORT_2 3
+#endif
 //#define SERIAL_PORT_2 -1
 //#define BAUDRATE_2 250000   // :[2400, 9600, 19200, 38400, 57600, 115200, 250000, 500000, 1000000] Enable to override BAUDRATE
 
@@ -175,7 +236,7 @@
 //#define U_DRIVER_TYPE  A4988
 //#define V_DRIVER_TYPE  A4988
 //#define W_DRIVER_TYPE  A4988
-#define E0_DRIVER_TYPE A4988
+//#define E0_DRIVER_TYPE A4988
 //#define E1_DRIVER_TYPE A4988
 //#define E2_DRIVER_TYPE A4988
 //#define E3_DRIVER_TYPE A4988
@@ -230,7 +291,7 @@
 
 // This defines the number of extruders
 // :[0, 1, 2, 3, 4, 5, 6, 7, 8]
-#define EXTRUDERS 1
+#define EXTRUDERS 0 // 1
 
 // Generally expected filament diameter (1.75, 2.85, 3.0, ...). Used for Volumetric, Filament Width Sensor, etc.
 #define DEFAULT_NOMINAL_FILAMENT_DIA 1.75
@@ -551,7 +612,7 @@
  *   998 : Dummy Table that ALWAYS reads 25°C or the temperature defined below.
  *   999 : Dummy Table that ALWAYS reads 100°C or the temperature defined below.
  */
-#define TEMP_SENSOR_0 1
+#define TEMP_SENSOR_0 0 // 1
 #define TEMP_SENSOR_1 0
 #define TEMP_SENSOR_2 0
 #define TEMP_SENSOR_3 0
@@ -559,7 +620,7 @@
 #define TEMP_SENSOR_5 0
 #define TEMP_SENSOR_6 0
 #define TEMP_SENSOR_7 0
-#define TEMP_SENSOR_BED 1
+#define TEMP_SENSOR_BED 0 // 1
 #define TEMP_SENSOR_PROBE 0
 #define TEMP_SENSOR_CHAMBER 0
 #define TEMP_SENSOR_COOLER 0
@@ -668,7 +729,7 @@
  * PIDTEMP : PID temperature control (~4.1K)
  * MPCTEMP : Predictive Model temperature control. (~1.8K without auto-tune)
  */
-#define PIDTEMP           // See the PID Tuning Guide at https://reprap.org/wiki/PID_Tuning
+//#define PIDTEMP         // See the PID Tuning Guide at https://reprap.org/wiki/PID_Tuning
 //#define MPCTEMP         // See https://marlinfw.org/docs/features/model_predictive_control.html
 
 #define PID_MAX  255      // Limit hotend current while PID is active (see PID_FUNCTIONAL_RANGE below); 255=full current
@@ -850,14 +911,14 @@
  *
  * *** IT IS HIGHLY RECOMMENDED TO LEAVE THIS OPTION ENABLED! ***
  */
-#define PREVENT_COLD_EXTRUSION
+//#define PREVENT_COLD_EXTRUSION
 #define EXTRUDE_MINTEMP 170
 
 /**
  * Prevent a single extrusion longer than EXTRUDE_MAXLENGTH.
  * Note: For Bowden Extruders make this large enough to allow load/unload.
  */
-#define PREVENT_LENGTHY_EXTRUDE
+//#define PREVENT_LENGTHY_EXTRUDE
 #define EXTRUDE_MAXLENGTH 200
 
 //===========================================================================
@@ -877,8 +938,8 @@
  * details can be tuned in Configuration_adv.h
  */
 
-#define THERMAL_PROTECTION_HOTENDS // Enable thermal protection for all extruders
-#define THERMAL_PROTECTION_BED     // Enable thermal protection for the heated bed
+//#define THERMAL_PROTECTION_HOTENDS // Enable thermal protection for all extruders
+//#define THERMAL_PROTECTION_BED   // Enable thermal protection for the heated bed
 #define THERMAL_PROTECTION_CHAMBER // Enable thermal protection for the heated chamber
 #define THERMAL_PROTECTION_COOLER  // Enable thermal protection for the laser cooling
 
@@ -1062,7 +1123,7 @@
 // extra connectors. Leave undefined any used for non-endstop and non-probe purposes.
 #define USE_XMIN_PLUG
 #define USE_YMIN_PLUG
-#define USE_ZMIN_PLUG
+//#define USE_ZMIN_PLUG
 //#define USE_IMIN_PLUG
 //#define USE_JMIN_PLUG
 //#define USE_KMIN_PLUG
@@ -1071,7 +1132,7 @@
 //#define USE_WMIN_PLUG
 //#define USE_XMAX_PLUG
 //#define USE_YMAX_PLUG
-//#define USE_ZMAX_PLUG
+#define USE_ZMAX_PLUG
 //#define USE_IMAX_PLUG
 //#define USE_JMAX_PLUG
 //#define USE_KMAX_PLUG
@@ -1196,14 +1257,14 @@
  * Override with M92
  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
  */
-#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80, 400, 500 }
+#define DEFAULT_AXIS_STEPS_PER_UNIT   { 800, 800, 800 }  // X, Y, Z. 1204 ballscrew (4mm/rev), 200-step motor, 1/16 microstep. No E axis on a CNC.
 
 /**
  * Default Max Feed Rate (linear=mm/s, rotational=°/s)
  * Override with M203
  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
  */
-#define DEFAULT_MAX_FEEDRATE          { 300, 300, 5, 25 }
+#define DEFAULT_MAX_FEEDRATE          { 50, 50, 20 }     // (mm/s) A router cuts far slower than a printer prints.
 
 //#define LIMITED_MAX_FR_EDITING        // Limit edit via M203 or LCD to DEFAULT_MAX_FEEDRATE * 2
 #if ENABLED(LIMITED_MAX_FR_EDITING)
@@ -1216,7 +1277,7 @@
  * Override with M201
  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
  */
-#define DEFAULT_MAX_ACCELERATION      { 3000, 3000, 100, 10000 }
+#define DEFAULT_MAX_ACCELERATION      { 500, 500, 200 }  // (mm/s^2) Keep low: the gantry carries a spindle, and lost steps ruin a part.
 
 //#define LIMITED_MAX_ACCEL_EDITING     // Limit edit via M201 or LCD to DEFAULT_MAX_ACCELERATION * 2
 #if ENABLED(LIMITED_MAX_ACCEL_EDITING)
@@ -1231,9 +1292,9 @@
  *   M204 R    Retract Acceleration
  *   M204 T    Travel Acceleration
  */
-#define DEFAULT_ACCELERATION          3000    // X, Y, Z and E acceleration for printing moves
+#define DEFAULT_ACCELERATION          500     // X, Y, Z acceleration for cutting moves
 #define DEFAULT_RETRACT_ACCELERATION  3000    // E acceleration for retracts
-#define DEFAULT_TRAVEL_ACCELERATION   3000    // X, Y, Z acceleration for travel (non printing) moves
+#define DEFAULT_TRAVEL_ACCELERATION   800     // X, Y, Z acceleration for rapids
 
 /**
  * Default Jerk limits (mm/s)
@@ -1713,7 +1774,7 @@
 // :[-1,1]
 #define X_HOME_DIR -1
 #define Y_HOME_DIR -1
-#define Z_HOME_DIR -1
+#define Z_HOME_DIR 1 // -1
 //#define I_HOME_DIR -1
 //#define J_HOME_DIR -1
 //#define K_HOME_DIR -1
@@ -1724,7 +1785,7 @@
 // @section geometry
 
 // The size of the printable area
-#define X_BED_SIZE 200
+#define X_BED_SIZE 300 // 200
 #define Y_BED_SIZE 200
 
 // Travel limits (linear=mm, rotational=°) after homing, corresponding to endstop positions.
@@ -1733,7 +1794,7 @@
 #define Z_MIN_POS 0
 #define X_MAX_POS X_BED_SIZE
 #define Y_MAX_POS Y_BED_SIZE
-#define Z_MAX_POS 200
+#define Z_MAX_POS 80 // 200
 //#define I_MIN_POS 0
 //#define I_MAX_POS 50
 //#define J_MIN_POS 0
@@ -2494,7 +2555,7 @@
  * SD Card support is disabled by default. If your controller has an SD slot,
  * you must uncomment the following option or it won't work.
  */
-//#define SDSUPPORT
+#define SDSUPPORT
 
 /**
  * SD CARD: ENABLE CRC

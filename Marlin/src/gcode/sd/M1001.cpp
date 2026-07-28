@@ -55,6 +55,10 @@
   #include "../../feature/host_actions.h"
 #endif
 
+#if HAS_CUTTER
+  #include "../../feature/spindle_laser.h"
+#endif
+
 #ifndef PE_LEDS_COMPLETED_TIME
   #define PE_LEDS_COMPLETED_TIME (30*60)
 #endif
@@ -64,6 +68,11 @@
  */
 void GcodeSuite::M1001() {
   planner.synchronize();
+
+  // A job that ends without M5, because the CAM post left it out or the file was truncated,
+  // would otherwise leave the spindle running unattended after the last move. The abort and
+  // kill paths already shut the cutter down; this covers normal completion.
+  TERN_(HAS_CUTTER, cutter.disable());
 
   // SD Printing is finished when the queue reaches M1001
   card.flag.sdprinting = card.flag.sdprintdone = false;

@@ -127,6 +127,33 @@ Kết quả build:
 | `simulator_macos_release` | SUCCESS, chạy được, đã test G-code qua TCP 8099 |
 | `LPC1769` (SKR v1.4 Turbo) | SUCCESS, RAM 23.3%, Flash 26.4% |
 
+### 8. Bootscreen riêng cho máy laser
+
+Nguồn ý tưởng: `bootscreen-draft-idea.png`. Kết quả: `bootscreen-128x64-preview.png`.
+Chi tiết và lý do cắt gọt ở `06-bootscreen.md`.
+
+| File | Vai trò |
+|---|---|
+| `analysis/laser-machine/tools/make_bootscreen.py` | Bộ sinh. Sửa ở đây rồi chạy lại, **đừng sửa tay file `.h`** |
+| `Marlin/_Bootscreen.h` | Sinh tự động, mảng `custom_start_bmp` 1024 byte |
+| `Marlin/Configuration.h:82` | Bật `SHOW_CUSTOM_BOOTSCREEN` |
+
+Giữ lại từ draft: logo `Marlin²` trong khung bo góc, đầu laser kèm tia và điểm cháy bên trái,
+tam giác cảnh báo laser bên phải, dòng `Laser Diode Machine`, badge `Laser Ready`, và khối
+Author/Web hai dòng.
+
+Bỏ: kính bảo hộ (lề phải chỉ đủ một icon), hai dòng khẩu hiệu `Precision Engraving` /
+`Powerful Performance` (tốn 18 px chiều cao, bằng cả khối logo), và thanh 3 ô ở đáy vì
+`Safety. Precision. Control.` một mình đã là 161 px trên màn 128 px.
+
+Kiểm chứng: build `simulator_macos_release` SUCCESS 77 giây, `custom_start_bmp` có trong binary
+đã link cùng `MarlinUI::draw_custom_bootscreen()`.
+
+```sh
+python3 analysis/laser-machine/tools/make_bootscreen.py
+nm -C .pio/build/simulator_macos_release/MarlinSimulator | grep -c custom_start_bmp   # -> 1
+```
+
 ## Đang chờ quyết định
 
 - **`M105`**: giữ lại làm bắt tay host hay bỏ hẳn. Xem `02-removals.md`. Đề xuất giữ.
@@ -136,7 +163,7 @@ Kết quả build:
 
 ## Chưa làm
 
-- Nhìn bằng mắt trên LCD: status screen, nhãn Bed, menu Laser, Test Pulse 2000 ms
+- Nhìn bằng mắt trên LCD: bootscreen, status screen, nhãn Bed, menu Laser, Test Pulse 2000 ms
 - Đọc file G-code laser từ SD ảo trong simulator
-- Icon riêng cho laser
+- Status screen riêng cho máy laser (bootscreen đã xong, xem `06-bootscreen.md`)
 - Danh sách đề xuất đầy đủ những thứ cần thêm cho máy laser

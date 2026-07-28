@@ -13,6 +13,7 @@ diode. Branch: `lab/marlin-laser`.
 | [03-simulator-verification.md](03-simulator-verification.md) | Cách chạy simulator, cách gửi G-code, kết quả kiểm chứng thực tế | Khi cần chạy thử hoặc kiểm chứng thay đổi |
 | [04-migration-lessons.md](04-migration-lessons.md) | Kinh nghiệm rút ra, phương pháp làm việc, checklist cho lần migrate sau | Trước khi migrate một máy khác |
 | [05-issue-log.md](05-issue-log.md) | 23 issue đã gặp, triệu chứng, nguyên nhân gốc, cách xử lý | Khi gặp lỗi lạ, tra ở đây trước |
+| [06-bootscreen.md](06-bootscreen.md) | Bootscreen 128x64: giữ gì bỏ gì so với draft, bố cục, bộ sinh bitmap | Khi muốn sửa bootscreen |
 | [progress.md](progress.md) | Tiến độ, danh sách thay đổi theo file, việc đang chờ quyết định | Khi muốn biết đang ở đâu |
 
 ## Tóm tắt trạng thái
